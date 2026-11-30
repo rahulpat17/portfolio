@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO: replace with your deployed URL
+Sitemap: /sitemap.xml

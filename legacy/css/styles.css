@@ -1,0 +1,233 @@
+/* ============================================================================
+   Rahul — pond portfolio  (muted, modern; Arial; Day / Dusk / Night themes)
+   ========================================================================== */
+:root {
+  --card: #f4f2ea;
+  --line: #ddd8cc;
+  --accent: #5f7d78;
+  --accent-2: #a9755f;
+  --muted: #5f6b66;
+  --shadow: 0 22px 55px rgba(20, 30, 30, 0.28);
+  --sans: Arial, Helvetica, "Helvetica Neue", system-ui, sans-serif;
+}
+
+/* -------- THEME PALETTES ------------------------------------------------- */
+:root, html[data-theme="day"] {
+  --sky-1:#9db7c6; --sky-2:#bccdcf; --sky-3:#d6dccf; --sky-4:#e4ddcd;
+  --wtr-1:#c9cfc3; --wtr-2:#9db2ab; --wtr-3:#6f918a; --wtr-4:#4f736d; --wtr-5:#38564f;
+  --haze:#e2ddcd;
+  --hillf-1:#b4bcbb; --hillf-2:#c8cabd; --hilln-1:#92a09a; --hilln-2:#adb2a5;
+  --land-1:#5a6b4e; --land-2:#46543c; --land-3:#354030;
+  --refl:#e8e2d3; --ripple:#d4ddd6; --caustic:#e9efe6; --star:#ffffff;
+  --sun-tf: translate(1185px,140px) scale(1);
+  --glow:#f3ecdd; --glow-op:0.5; --core:#fbf7ea; --core-op:0; --stars-op:0;
+  --atmos:#dfe6df; --atmos-op:0;
+  --title:#33403d; --sub:#55615c; --label-bg:#2f3a37; --label-text:#eef0e9;
+  --ui-bg: rgba(38,48,45,0.5); --ui-fg:#eef0e9; --ui-active:#5f7d78;
+  --lightcol:#ffffff; --speccol:#fff7ea; --cloud-op:0.55; --glint:#fdfbf2; --glitter-op:0.5; --vig-op:0.26;
+}
+html[data-theme="sunset"] {
+  --sky-1:#7c7690; --sky-2:#b1808a; --sky-3:#d9a67f; --sky-4:#edcf9e;
+  --wtr-1:#d8c39c; --wtr-2:#b09a8f; --wtr-3:#7e7576; --wtr-4:#54545f; --wtr-5:#33333f;
+  --haze:#e9c79b;
+  --hillf-1:#9a8f9a; --hillf-2:#b3a597; --hilln-1:#7c7480; --hilln-2:#8f8483;
+  --land-1:#584f43; --land-2:#443c31; --land-3:#2f2a22;
+  --refl:#f0d3a0; --ripple:#e8d3b4; --caustic:#f3e2c8; --star:#ffffff;
+  --sun-tf: translate(1110px,300px) scale(1.18);
+  --glow:#f0c98f; --glow-op:0.62; --core:#f6dca6; --core-op:0.9; --stars-op:0;
+  --atmos:#e0883a; --atmos-op:0.10;
+  --title:#3a2f2a; --sub:#6a5a52; --label-bg:#3a2f2c; --label-text:#f4ead4;
+  --ui-bg: rgba(58,42,38,0.5); --ui-fg:#f4ead4; --ui-active:#b07a56;
+  --lightcol:#ffe4c0; --speccol:#ffe9c6; --cloud-op:0.42; --glint:#ffdca6; --glitter-op:0.6; --vig-op:0.34;
+}
+html[data-theme="night"] {
+  --sky-1:#0e1220; --sky-2:#182135; --sky-3:#26314a; --sky-4:#37425a;
+  --wtr-1:#38445a; --wtr-2:#2a3346; --wtr-3:#1e2637; --wtr-4:#161d2b; --wtr-5:#0f141f;
+  --haze:#2b3550;
+  --hillf-1:#20283a; --hillf-2:#2a3145; --hilln-1:#1a2130; --hilln-2:#232b3c;
+  --land-1:#232a22; --land-2:#171d18; --land-3:#0f130f;
+  --refl:#aeb9d6; --ripple:#5b6a86; --caustic:#8fa0c4; --star:#eef2ff;
+  --sun-tf: translate(1210px,120px) scale(0.5);
+  --glow:#c9d3e6; --glow-op:0.32; --core:#eaeff7; --core-op:1; --stars-op:1;
+  --atmos:#0b1424; --atmos-op:0.34;
+  --title:#d3dae6; --sub:#8f9bb0; --label-bg:#0c1424; --label-text:#dfe6f0;
+  --ui-bg: rgba(12,20,36,0.55); --ui-fg:#dfe6f0; --ui-active:#4c6a9c;
+  --lightcol:#b6c6e6; --speccol:#d2ddf4; --cloud-op:0.16; --glint:#cfd9f2; --glitter-op:0.42; --vig-op:0.44;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; min-height: 100%; font-family: var(--sans); color: #2b3532; overflow-x: hidden; background: #101418; }
+
+/* -------- scene --------------------------------------------------------- */
+#scene-wrap {
+  position: relative; width: 100vw; height: 100vh;
+  /* blended fill for letterbox bands on narrow screens (matches the bands) */
+  background: linear-gradient(to bottom,
+    var(--sky-1) 0%, var(--sky-2) 18%, var(--sky-4) 40%, var(--wtr-1) 42%,
+    var(--wtr-3) 62%, var(--wtr-5) 78%, var(--land-3) 100%);
+  transition: background 0.6s ease;
+}
+#scene { width: 100%; height: 100%; display: block; }
+
+/* themed SVG bits (custom props inherit into the SVG) */
+#sun { transform: var(--sun-tf); transition: transform 0.6s ease; }
+#sun-glow { fill: var(--glow); opacity: var(--glow-op); transition: fill .6s, opacity .6s; }
+#sun-core { fill: var(--core); opacity: var(--core-op); transition: fill .6s, opacity .6s; }
+#stars { opacity: var(--stars-op); transition: opacity 0.6s ease; }
+#stars circle { fill: var(--star); }
+#refl { fill: var(--refl); opacity: 0.18; }
+#ripples { stroke: var(--ripple); }
+#caustics { stroke: var(--caustic); }
+#atmos { fill: var(--atmos); opacity: var(--atmos-op); transition: fill .6s, opacity .6s; }
+
+/* procedural lighting colour follows the theme (warm at dusk, cool at night) */
+#round feDiffuseLighting, #round2 feDiffuseLighting { lighting-color: var(--lightcol); }
+#round feSpecularLighting { lighting-color: var(--speccol); }
+
+/* atmosphere: clouds, water sparkle, film grain, vignette */
+.clouds { fill: #ffffff; opacity: var(--cloud-op); transition: opacity 0.6s ease; }
+#glitter { opacity: var(--glitter-op); transition: opacity 0.6s ease; }
+#glitter .glint { fill: var(--glint); }
+.grain { opacity: 0.05; mix-blend-mode: overlay; }
+.vignette { opacity: var(--vig-op); transition: opacity 0.6s ease; }
+
+/* fish are crisp anatomical illustrations; volume comes from the gradients,
+   not a lighting filter (which blurred the detail away) */
+.fish-shadow { filter: url(#soft); }
+/* NOTE: no lighting filter on the angler — feDiffuseLighting inverts under the
+   mirror (scaleX -1) used for left-side casts and renders him as a black
+   silhouette. His gradients already provide the shading. */
+
+/* HTML hero title overlay — never clipped by the SVG's slice framing */
+.hero { position: absolute; top: 7%; left: 0; right: 0; text-align: center; pointer-events: none; z-index: 5; padding: 0 16px; }
+.hero h1 { margin: 0; font-family: var(--sans); font-weight: 700; font-size: clamp(30px, 6vw, 62px); letter-spacing: 1.5px; color: var(--title); transition: color 0.6s ease; }
+.hero p { margin: 6px 0 0; font-family: var(--sans); font-weight: 400; font-size: clamp(11px, 1.6vw, 18px); letter-spacing: 4px; text-transform: uppercase; color: var(--sub); opacity: 0.85; transition: color 0.6s ease; }
+
+/* -------- theme toggle -------------------------------------------------- */
+.theme-toggle {
+  position: fixed; top: 18px; right: 18px; z-index: 60;
+  display: inline-flex; gap: 2px; padding: 4px;
+  background: var(--ui-bg); border-radius: 999px; backdrop-filter: blur(6px);
+  transition: background 0.6s ease;
+}
+.theme-toggle button {
+  border: none; background: transparent; color: var(--ui-fg);
+  font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.6px;
+  padding: 7px 15px; border-radius: 999px; cursor: pointer; opacity: 0.7;
+  transition: background 0.25s ease, opacity 0.25s ease;
+}
+.theme-toggle button:hover { opacity: 1; }
+.theme-toggle button[aria-pressed="true"] { background: var(--ui-active); color: #fff; opacity: 1; }
+
+/* -------- big (section) fish -------------------------------------------- */
+.big-fish { cursor: pointer; }
+.big-fish__art { transform-box: fill-box; transform-origin: center; animation: hover 7s ease-in-out infinite; }
+.big-fish:nth-of-type(3) .big-fish__art { animation-duration: 8.4s; }
+.big-fish:nth-of-type(5) .big-fish__art { animation-duration: 6.2s; }
+.big-fish:nth-of-type(7) .big-fish__art { animation-duration: 9s; }
+.big-fish:hover .big-fish__art { filter: drop-shadow(0 4px 12px rgba(245, 248, 242, 0.4)); }
+.big-fish:focus-visible { outline: none; }
+.big-fish:focus-visible .big-fish__art { filter: drop-shadow(0 0 14px rgba(245, 248, 242, 0.75)); }
+.big-fish__art.hooked { animation-duration: 0.5s; }
+
+.fish-label { pointer-events: none; opacity: 0; animation: labelIn 0.7s ease forwards; }
+.fish-label rect { fill: var(--label-bg); transition: fill 0.6s ease; }
+.fish-label__text { font-family: var(--sans); font-weight: 600; font-size: 15px; letter-spacing: 0.4px; fill: var(--label-text); transition: fill 0.6s ease; }
+
+@keyframes hover { 0%,100% { transform: translateY(0) rotate(-0.4deg);} 50% { transform: translateY(-6px) rotate(0.4deg);} }
+@keyframes labelIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 0.92; } }
+
+/* -------- small ambient fish -------------------------------------------- */
+.swim-ltr { animation: swimLTR linear infinite; }
+.swim-rtl { animation: swimRTL linear infinite; }
+@keyframes swimLTR { from { transform: translateX(-160px);} to { transform: translateX(1780px);} }
+@keyframes swimRTL { from { transform: translateX(1780px);} to { transform: translateX(-160px);} }
+
+/* -------- water shimmer + reeds ----------------------------------------- */
+#caustics { animation: drift 14s ease-in-out infinite; }
+@keyframes drift { 0%,100% { transform: translateX(0); opacity: 0.08;} 50% { transform: translateX(26px); opacity: 0.14;} }
+.reed { animation: sway 5.5s ease-in-out infinite; }
+.reed:nth-child(even) { animation-duration: 6.8s; animation-direction: alternate-reverse; }
+@keyframes sway { 0%,100% { transform: rotate(calc(var(--sway) * -1)); } 50% { transform: rotate(var(--sway)); } }
+
+/* -------- rod tug (whole rod group rotates together) -------------------- */
+#rod { transform-box: fill-box; transform-origin: left bottom; transition: transform 0.4s ease; }
+#rod.rod--tug { transform: rotate(-5deg); }
+
+/* -------- hint ---------------------------------------------------------- */
+.hint {
+  position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+  background: var(--ui-bg); color: var(--ui-fg);
+  font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 8px 18px; border-radius: 999px; backdrop-filter: blur(4px);
+  animation: bob 2.6s ease-in-out infinite; pointer-events: none; transition: opacity 0.5s ease, background 0.6s ease;
+}
+.hint.gone { opacity: 0; }
+@keyframes bob { 0%,100% { transform: translateX(-50%) translateY(0);} 50% { transform: translateX(-50%) translateY(-5px);} }
+
+/* ============================================================================
+   SECTION STAGE — the "dive" the reel pulls the page down into
+   ========================================================================== */
+.stage {
+  display: none;
+  position: relative;
+  min-height: 100vh;
+  padding: 22px 20px 90px;
+  /* descends from the pond's water colour into the depths */
+  background: linear-gradient(to bottom, var(--wtr-4) 0%, var(--wtr-5) 42%, #06121a 100%);
+  transition: background 0.6s ease;
+}
+.stage.active { display: block; }
+.stage__bar { position: sticky; top: 20px; z-index: 6; text-align: center; margin-bottom: 30px; }
+.stage__return {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: none; background: var(--ui-bg); color: var(--ui-fg);
+  font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: 0.5px;
+  padding: 12px 22px; border-radius: 999px; cursor: pointer;
+  backdrop-filter: blur(6px); box-shadow: 0 8px 24px rgba(5, 15, 20, 0.35);
+  transition: background 0.6s ease, transform 0.2s ease;
+}
+.stage__return:hover { transform: translateY(-2px); }
+.stage__inner {
+  max-width: 720px; margin: 0 auto;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 16px; padding: 40px 44px 44px;
+  box-shadow: 0 30px 80px rgba(5, 15, 20, 0.45); color: #2b3532;
+  animation: rise 0.7s cubic-bezier(.2,.9,.3,1) both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+.stage__species { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #fff; background: var(--accent); padding: 5px 13px; border-radius: 6px; }
+.stage__title { font-weight: 700; font-size: 34px; letter-spacing: 0.3px; margin: 14px 0 18px; }
+.stage__body { font-size: 16px; line-height: 1.65; color: #3c4744; }
+.stage__body p { margin: 0 0 14px; }
+.stage__body h3 { margin: 0 0 2px; font-size: 17px; font-weight: 700; }
+.stage__body a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.stage__body a:hover { text-decoration: underline; }
+.stage__photo { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-bottom: 18px; }
+
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
+.chips li { background: #e9ece4; color: var(--accent); padding: 5px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { position: relative; padding: 0 0 20px 22px; border-left: 2px solid var(--line); }
+.timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.timeline__when { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: var(--accent); text-transform: uppercase; }
+.timeline__org { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.cards { display: grid; gap: 14px; }
+.proj { background: #eeece2; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.proj p { margin: 6px 0 8px; font-size: 15px; }
+.links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.links a { display: inline-block; background: var(--accent); color: #fff; padding: 9px 18px; border-radius: 8px; font-weight: 600; }
+.links a:hover { background: #536e69; text-decoration: none; }
+
+/* -------- responsive ---------------------------------------------------- */
+@media (max-width: 720px) {
+  .stage__inner { padding: 28px 22px 32px; }
+  .stage__title { font-size: 26px; }
+  .theme-toggle button { padding: 6px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .big-fish__art, .swim-ltr, .swim-rtl, .hint, #caustics, .reed, .stage__inner { animation: none !important; }
+}

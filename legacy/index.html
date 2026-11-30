@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rahul — Portfolio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="theme-toggle" role="group" aria-label="Color theme">
+    <button type="button" data-theme-btn="day"    aria-label="Daylight">Day</button>
+    <button type="button" data-theme-btn="sunset" aria-label="Sunset">Dusk</button>
+    <button type="button" data-theme-btn="night"  aria-label="Night">Night</button>
+  </div>
+
+  <main id="scene-wrap">
+    <div id="hint" class="hint"><span>Click a fish to reel it in</span></div>
+
+    <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"
+         xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="A photorealistic pond seen from behind a fisherman; four fish rest in the water">
+
+      <defs>
+        <!-- ================= palettes (themed via CSS vars) ================= -->
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  style="stop-color:var(--sky-1)"/><stop offset="45%" style="stop-color:var(--sky-2)"/>
+          <stop offset="80%" style="stop-color:var(--sky-3)"/><stop offset="100%" style="stop-color:var(--sky-4)"/>
+        </linearGradient>
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  style="stop-color:var(--wtr-1)"/><stop offset="14%" style="stop-color:var(--wtr-2)"/>
+          <stop offset="42%" style="stop-color:var(--wtr-3)"/><stop offset="72%" style="stop-color:var(--wtr-4)"/>
+          <stop offset="100%" style="stop-color:var(--wtr-5)"/>
+        </linearGradient>
+        <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  style="stop-color:var(--haze)" stop-opacity="0"/>
+          <stop offset="50%" style="stop-color:var(--haze)" stop-opacity="0.9"/>
+          <stop offset="100%" style="stop-color:var(--haze)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="hillFar"  x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:var(--hillf-1)"/><stop offset="100%" style="stop-color:var(--hillf-2)"/></linearGradient>
+        <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:var(--hilln-1)"/><stop offset="100%" style="stop-color:var(--hilln-2)"/></linearGradient>
+        <linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:var(--land-1)"/><stop offset="100%" style="stop-color:var(--land-3)"/></linearGradient>
+
+        <!-- fish body gradients -->
+        <linearGradient id="g-bass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c3a1c"/><stop offset="40%" stop-color="#567338"/><stop offset="72%" stop-color="#9aa863"/><stop offset="100%" stop-color="#e8e6c6"/></linearGradient>
+        <linearGradient id="g-pike" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3f5236"/><stop offset="42%" stop-color="#778e4c"/><stop offset="75%" stop-color="#b3bd82"/><stop offset="100%" stop-color="#dcdaad"/></linearGradient>
+        <linearGradient id="g-walleye" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4b5a2d"/><stop offset="42%" stop-color="#85893c"/><stop offset="74%" stop-color="#bbb063"/><stop offset="100%" stop-color="#ece7c0"/></linearGradient>
+        <linearGradient id="g-sturgeon" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6a5c3f"/><stop offset="45%" stop-color="#93835c"/><stop offset="75%" stop-color="#b7a985"/><stop offset="100%" stop-color="#ded3b5"/></linearGradient>
+        <radialGradient id="fishShadow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#08130f" stop-opacity="0.5"/><stop offset="100%" stop-color="#08130f" stop-opacity="0"/></radialGradient>
+
+        <!-- fisherman shading -->
+        <linearGradient id="jacket" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#727a5b"/><stop offset="100%" stop-color="#464d3b"/></linearGradient>
+        <linearGradient id="pack" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#97896d"/><stop offset="100%" stop-color="#655c49"/></linearGradient>
+        <linearGradient id="pants" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#5b625e"/><stop offset="100%" stop-color="#41473f"/></linearGradient>
+        <radialGradient id="skin" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#cc9e7a"/><stop offset="100%" stop-color="#a67a59"/></radialGradient>
+        <radialGradient id="reelBody" cx="38%" cy="32%" r="75%"><stop offset="0%" stop-color="#585d61"/><stop offset="100%" stop-color="#26292c"/></radialGradient>
+        <radialGradient id="spool" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#8f959b"/><stop offset="100%" stop-color="#484c51"/></radialGradient>
+
+        <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+          <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="1"/>
+        </radialGradient>
+        <linearGradient id="reflFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff" stop-opacity="1"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="reflMask"><rect x="0" y="358" width="1600" height="150" fill="url(#reflFade)"/></mask>
+
+        <!-- ============ realism filters ============ -->
+        <!-- procedural 3D lighting: rounds + shades any shape from its alpha -->
+        <filter id="round" x="-25%" y="-35%" width="150%" height="170%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="bump"/>
+          <feDiffuseLighting in="bump" surfaceScale="4.5" diffuseConstant="1.08" lighting-color="var(--lightcol,#fff)" result="diff">
+            <feDistantLight azimuth="248" elevation="60"/>
+          </feDiffuseLighting>
+          <feComposite in="diff" in2="SourceGraphic" operator="arithmetic" k1="1.06" k2="0" k3="0" k4="0" result="lit"/>
+          <feSpecularLighting in="bump" surfaceScale="4.5" specularConstant="0.55" specularExponent="17" lighting-color="var(--speccol,#fff7ea)" result="spec">
+            <feDistantLight azimuth="248" elevation="60"/>
+          </feSpecularLighting>
+          <feComposite in="spec" in2="SourceAlpha" operator="in" result="specM"/>
+          <feMerge><feMergeNode in="lit"/><feMergeNode in="specM"/></feMerge>
+        </filter>
+
+        <!-- gentler lighting for the angler -->
+        <filter id="round2" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="bump"/>
+          <feDiffuseLighting in="bump" surfaceScale="3" diffuseConstant="1.05" lighting-color="var(--lightcol,#fff)" result="diff">
+            <feDistantLight azimuth="255" elevation="62"/>
+          </feDiffuseLighting>
+          <feComposite in="diff" in2="SourceGraphic" operator="arithmetic" k1="1.05" k2="0" k3="0" k4="0"/>
+        </filter>
+
+        <filter id="bloom" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+
+        <!-- refraction warp for the water surface detail -->
+        <filter id="waterWarp" x="-6%" y="-6%" width="112%" height="112%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.02" numOctaves="2" seed="11" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+
+        <!-- wispy procedural clouds -->
+        <filter id="clouds" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.011" numOctaves="4" seed="3" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -0.72" result="c"/>
+          <feComposite in="c" in2="SourceGraphic" operator="in"/>
+        </filter>
+
+        <!-- fine surface sparkle / water mottle -->
+        <filter id="waterTex" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.045" numOctaves="2" seed="5" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.9  0 0 0 0 0.93  0 0 0 0 0.88  0 0 0 0.06 0"/>
+        </filter>
+
+        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0"/></filter>
+
+        <filter id="dof"   x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.4"/></filter>
+        <filter id="soft"  x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+        <filter id="softer" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="12"/></filter>
+      </defs>
+
+      <!-- ===================== SKY (top 40%) ===================== -->
+      <rect x="0" y="0" width="1600" height="360" fill="url(#sky)"/>
+      <g id="stars"></g>
+      <rect class="clouds" x="0" y="0" width="1600" height="300" filter="url(#clouds)"/>
+      <g id="sun" filter="url(#bloom)"><ellipse id="sun-glow" cx="0" cy="0" rx="150" ry="86"/><circle id="sun-core" cx="0" cy="0" r="52"/></g>
+
+      <!-- far, hazy hills (depth-of-field blurred) -->
+      <g filter="url(#dof)">
+        <path d="M0,360 C220,322 420,342 640,332 C880,322 1040,352 1260,330 C1420,314 1520,342 1600,332 L1600,360 Z" fill="url(#hillFar)" opacity="0.7"/>
+        <path d="M0,362 C260,338 470,360 720,350 C980,340 1180,368 1420,348 C1500,342 1560,360 1600,354 L1600,366 L0,366 Z" fill="url(#hillNear)" opacity="0.82"/>
+      </g>
+
+      <!-- ===================== WATER (middle 40%) ===================== -->
+      <rect x="0" y="358" width="1600" height="362" fill="url(#water)"/>
+
+      <!-- reflection of the hills just below the waterline -->
+      <g mask="url(#reflMask)" opacity="0.5" filter="url(#waterWarp)">
+        <g transform="translate(0,724) scale(1,-1)">
+          <path d="M0,362 C260,338 470,360 720,350 C980,340 1180,368 1420,348 C1500,342 1560,360 1600,354 L1600,320 L0,320 Z" fill="url(#hillNear)"/>
+        </g>
+      </g>
+
+      <rect x="0" y="358" width="1600" height="362" filter="url(#waterTex)" opacity="0.85" pointer-events="none"/>
+      <rect x="0" y="330" width="1600" height="80" fill="url(#haze)" pointer-events="none"/>
+
+      <!-- warped surface detail: reflection column, ripples, caustics -->
+      <g filter="url(#waterWarp)">
+        <rect id="refl" x="960" y="360" width="300" height="300" filter="url(#softer)" pointer-events="none"/>
+        <g id="ripples" fill="none" pointer-events="none">
+          <path d="M0,374 Q400,371 800,374 T1600,374" stroke-width="1" opacity="0.14"/>
+          <path d="M0,392 Q500,388 1000,392 T1600,392" stroke-width="1.2" opacity="0.13"/>
+          <path d="M0,420 Q400,426 800,420 T1600,420" stroke-width="1.5" opacity="0.12"/>
+          <path d="M0,462 Q520,454 1040,462 T1600,462" stroke-width="1.9" opacity="0.11"/>
+          <path d="M0,522 Q420,534 840,522 T1600,522" stroke-width="2.3" opacity="0.10"/>
+          <path d="M0,604 Q500,590 1000,604 T1600,604" stroke-width="2.9" opacity="0.09"/>
+          <path d="M0,690 Q460,706 920,690 T1600,690" stroke-width="3.4" opacity="0.08"/>
+        </g>
+        <g id="caustics" stroke-linecap="round" fill="none" opacity="0.10" pointer-events="none">
+          <path d="M120,440 q60,-10 120,0 M360,500 q80,-12 150,2 M700,450 q70,-10 140,0 M980,520 q80,-10 160,2 M1240,470 q70,-12 140,0"/>
+        </g>
+      </g>
+      <!-- specular sun-glitter on the water -->
+      <g id="glitter" filter="url(#bloom)" pointer-events="none"></g>
+
+      <g id="small-fish"></g>
+      <g id="big-fish"></g>
+
+      <path id="fishing-line" fill="none" stroke="#eef1e8" stroke-width="1.5" stroke-linecap="round" opacity="0"/>
+      <circle id="bobber" r="6.5" fill="#c8543b" stroke="#f2ede2" stroke-width="2" opacity="0"/>
+
+      <!-- ===================== FOREGROUND: LAND + ANGLER ===================== -->
+      <g id="foreground">
+        <rect x="0" y="700" width="1600" height="200" fill="url(#land)"/>
+        <rect x="0" y="700" width="1600" height="200" filter="url(#waterTex)" opacity="0.5" pointer-events="none"/>
+        <path d="M0,700 C260,684 560,700 800,695 C1050,690 1360,702 1600,695 L1600,742 C1200,732 700,748 0,738 Z" fill="var(--land-1)"/>
+        <path d="M0,742 C300,732 620,744 900,739 C1160,734 1380,742 1600,737 L1600,782 C1160,776 620,788 0,780 Z" fill="var(--land-2)"/>
+
+        <ellipse cx="800" cy="862" rx="120" ry="20" fill="#05080a" opacity="0.4" filter="url(#soft)"/>
+
+        <g id="fisherman" transform="translate(800,675) scale(0.66)">
+          <g id="rod">
+            <line x1="-18" y1="86" x2="390" y2="-270" stroke="#241c12" stroke-width="7" stroke-linecap="round"/>
+            <line x1="-18" y1="86" x2="390" y2="-270" stroke="#5b452d" stroke-width="2.6" stroke-linecap="round"/>
+            <circle id="rodtip" cx="390" cy="-270" r="0.01" fill="none" pointer-events="none"/>
+            <ellipse cx="120" cy="-30" rx="4.5" ry="7" fill="none" stroke="#1d160d" stroke-width="2.4" transform="rotate(-35 120 -30)"/>
+            <ellipse cx="250" cy="-150" rx="4" ry="6.5" fill="none" stroke="#1d160d" stroke-width="2.2" transform="rotate(-35 250 -150)"/>
+            <g id="reel">
+              <path d="M56,6 L70,-2 L76,8 L62,18 Z" fill="#1a1c19"/>
+              <path d="M58,12 L70,12 L74,34 L60,36 Z" fill="#202226"/>
+              <ellipse cx="66" cy="48" rx="17" ry="21" fill="url(#reelBody)"/>
+              <ellipse cx="66" cy="48" rx="17" ry="21" fill="none" stroke="#141618" stroke-width="1.4"/>
+              <ellipse cx="49" cy="40" rx="10.5" ry="14" fill="url(#spool)" stroke="#2e3236" stroke-width="1.4"/>
+              <path d="M42,32 Q49,25 57,30" fill="none" stroke="#33373b" stroke-width="1.2"/>
+              <path d="M42,40 Q49,34 57,39" fill="none" stroke="#33373b" stroke-width="1.2"/>
+              <path d="M39,28 Q40,14 56,20" fill="none" stroke="#9aa0a6" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="82" y1="52" x2="98" y2="60" stroke="#1a1c19" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="101" cy="62" r="5.5" fill="#2e3236" stroke="#141618" stroke-width="1.2"/>
+            </g>
+          </g>
+
+          <g id="angler-body">
+            <path d="M-46,150 C-52,205 -54,255 -50,292 L-16,292 C-16,250 -14,205 -12,152 Z" fill="url(#pants)"/>
+            <path d="M12,152 C14,205 16,250 16,292 L50,292 C54,255 52,205 46,150 Z" fill="url(#pants)"/>
+            <path d="M-52,292 C-52,306 -20,306 -16,296 L-16,292 Z" fill="#241d17"/>
+            <path d="M16,292 C16,306 52,306 52,292 Z" fill="#241d17"/>
+            <path d="M-80,4 C-90,64 -74,124 -56,160 L56,160 C74,124 90,64 80,4 C42,-20 -42,-20 -80,4 Z" fill="url(#jacket)"/>
+            <path d="M0,-8 L0,158" stroke="#3b4232" stroke-width="2" opacity="0.5"/>
+            <path d="M-58,150 C-40,120 -30,70 -34,20" stroke="#3b4232" stroke-width="2" fill="none" opacity="0.3"/>
+            <path d="M58,150 C40,120 30,70 34,20" stroke="#3b4232" stroke-width="2" fill="none" opacity="0.3"/>
+            <path d="M-72,16 Q-42,52 -10,74" stroke="url(#jacket)" stroke-width="27" fill="none" stroke-linecap="round"/>
+            <path d="M72,14 Q112,-6 150,-44"  stroke="url(#jacket)" stroke-width="27" fill="none" stroke-linecap="round"/>
+            <path d="M-24,-2 Q-32,-2 -34,-14 M24,-2 Q32,-2 34,-14" stroke="#544c3c" stroke-width="10" fill="none"/>
+            <path d="M-46,-6 Q-58,-6 -58,12 L-58,96 Q-58,114 -40,114 L40,114 Q58,114 58,96 L58,12 Q58,-6 46,-6 Z" fill="url(#pack)"/>
+            <path d="M-46,-6 Q-58,-6 -58,12 L-58,30 L58,30 L58,12 Q58,-6 46,-6 Z" fill="#82765e"/>
+            <rect x="-40" y="46" width="80" height="30" rx="6" fill="#5c5340" opacity="0.7"/>
+            <path d="M-58,60 L58,60" stroke="#4b4534" stroke-width="3" opacity="0.6"/>
+            <circle cx="-10" cy="74"  r="11" fill="url(#skin)"/>
+            <circle cx="150" cy="-44" r="11" fill="url(#skin)"/>
+            <path d="M-13,-18 L-15,8 L15,8 L13,-18 Z" fill="url(#skin)"/>
+            <path d="M-13,-6 Q0,-2 13,-6 L15,8 L-15,8 Z" fill="#8f6749"/>
+            <ellipse cx="-31" cy="-42" rx="6" ry="9" fill="url(#skin)"/>
+            <ellipse cx="31" cy="-42" rx="6" ry="9" fill="url(#skin)"/>
+            <circle cx="0" cy="-44" r="31" fill="#382a1e"/>
+            <path d="M-30,-30 C-20,-22 20,-22 30,-30 C22,-14 -22,-14 -30,-30 Z" fill="#2a1f16"/>
+            <path d="M-34,-50 C-31,-86 31,-86 34,-50 C14,-64 -14,-64 -34,-50 Z" fill="#4c5747"/>
+            <path d="M-34,-50 C-12,-58 12,-58 34,-50 L34,-45 C12,-54 -12,-54 -34,-45 Z" fill="#3a4336"/>
+            <rect x="-7" y="-52" width="14" height="8" rx="3" fill="#374030"/>
+            <circle cx="0" cy="-72" r="3.2" fill="#3a4336"/>
+          </g>
+        </g>
+
+        <g id="plants"></g>
+      </g>
+
+      <!-- ===================== POST ===================== -->
+      <rect id="atmos" x="0" y="0" width="1600" height="900" pointer-events="none"/>
+      <rect class="grain" x="0" y="0" width="1600" height="900" filter="url(#grain)" pointer-events="none"/>
+      <rect class="vignette" x="0" y="0" width="1600" height="900" fill="url(#vig)" pointer-events="none"/>
+    </svg>
+
+    <!-- title as an HTML overlay so it is never clipped by the SVG framing -->
+    <div class="hero">
+      <h1>Hi, I'm Rahul</h1>
+      <p>reel in a fish to learn more</p>
+    </div>
+  </main>
+
+  <!-- the reel pulls the page down into this full-height section -->
+  <section id="stage" class="stage" aria-hidden="true" aria-labelledby="stage-title">
+    <div class="stage__bar">
+      <button id="return-btn" class="stage__return" type="button">↑ Return to fishing</button>
+    </div>
+    <div class="stage__inner">
+      <span id="stage-species" class="stage__species">Largemouth Bass</span>
+      <h2 id="stage-title" class="stage__title">Section</h2>
+      <div id="stage-body" class="stage__body"></div>
+    </div>
+  </section>
+
+  <script src="js/content.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

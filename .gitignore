@@ -1,0 +1,11 @@
+node_modules
+dist
+.ssr
+.env.local
+playwright-report
+test-results
+# Owner's raw source documents (input only; the portfolio PDF has an employer drawing)
+content-source/
+
+# Local Claude Code / editor settings
+.claude/
