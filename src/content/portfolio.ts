@@ -16,6 +16,8 @@ export interface Profile {
   email: string;
   linkedinUrl: string | null;
   githubUrl: string | null;
+  xUrl: string | null;
+  xHandle: string | null;
   githubHandle: string | null;
   resumePdf: string;
   portfolioUrl: string | null;
@@ -107,6 +109,8 @@ export const portfolio: Portfolio = {
     email: 'r88patel@uwaterloo.ca',
     linkedinUrl: 'https://www.linkedin.com/in/rahulpatel17',
     githubUrl: 'https://github.com/rahulpat17',
+    xUrl: 'https://x.com/rahulpat17',
+    xHandle: 'rahulpat17',
     githubHandle: 'rahulpat17',
     resumePdf: `${import.meta.env.BASE_URL}resume.pdf`,
     // Nov 2026 portfolio PDF (this version no longer includes the confidential Direct Coil drawing).

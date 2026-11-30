@@ -134,6 +134,7 @@ test.describe('accessibility & fallbacks', () => {
     await castFromTackleBox(page, LABEL.contact);
     await expect(panel(page)).toHaveAttribute('data-section', 'contact', { timeout: 3_000 });
     await expect(page.getByRole('button', { name: 'Copy email' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /@rahulpat17/ })).toHaveAttribute('href', 'https://x.com/rahulpat17');
     expect(errors).toEqual([]);
   });
 

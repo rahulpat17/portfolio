@@ -48,6 +48,13 @@ export function QuickView({ embedded = false }: { embedded?: boolean }) {
                 </a>
               </li>
             )}
+            {profile.xUrl && (
+              <li>
+                <a className="text-link underline underline-offset-4" href={profile.xUrl}>
+                  X {profile.xHandle ? `@${profile.xHandle}` : ''}
+                </a>
+              </li>
+            )}
             <li>
               <a className="text-link underline underline-offset-4" href={profile.resumePdf} download>
                 Resume (PDF)
