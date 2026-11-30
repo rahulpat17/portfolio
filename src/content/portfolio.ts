@@ -1,7 +1,7 @@
 /**
  * SINGLE SOURCE OF TRUTH for every word, link, date and image on the site.
  *
- * Sourced from the owner's documents in ./content-source/ (Nov 2026 resume + portfolio PDF) and their own About Me text.
+ * Sourced from the owner's documents in ./content-source/ (latest Nov 2026 resume + portfolio PDF, incl. go-kart and FRC pages) and their own About Me text.
  * Nothing here is invented: anything missing is `null` / empty and marked `TODO:`.
  * Components hide empty fields, so a TODO never shows up as text on the live site.
  */
@@ -287,6 +287,39 @@ export const portfolio: Portfolio = {
       disciplines: ['Mechanical', 'Embedded'],
       tools: ['LEGO EV3', 'Sensors'],
       images: [{ src: img('fishing-robot.jpg'), alt: 'LEGO EV3 fishing robot with its casting arm raised' }],
+      links: {},
+    },
+    {
+      id: 'go-kart',
+      title: 'Garage-Built Go-Kart',
+      context: 'Personal project',
+      date: 'Jun. 2022 – Oct. 2024',
+      hook: 'A gasoline-powered go-kart built in a home garage on a limited budget.',
+      problem: 'Build a working go-kart with a limited budget and limited access to tooling.',
+      approach: 'Used Autodesk Inventor and general workshop tools to design and assemble the kart.',
+      disciplines: ['Mechanical'],
+      tools: ['Autodesk Inventor', 'Workshop Tools'],
+      images: [
+        { src: img('go-kart-1.jpg'), alt: 'Go-kart frame with its gasoline engine, chain drive and large spoked rear wheels' },
+        { src: img('go-kart-2.jpg'), alt: 'Side view of the go-kart chassis and engine in the garage' },
+      ],
+      links: {},
+    },
+    {
+      id: 'frc-robot',
+      title: 'FRC Competition Robots',
+      context: 'FIRST Robotics Competition · Team 1360',
+      date: 'Sept. 2022 – May 2024',
+      hook: 'Two seasons building, assembling and testing FRC competition robots.',
+      approach:
+        'Responsible for the build, assembly and testing of the competition robots, machining parts on lathes, milling machines and other workshop tools.',
+      result: 'Robots built to a high degree of precision and quality that performed well in competition.',
+      disciplines: ['Mechanical'],
+      tools: ['Lathes', 'Milling Machines', 'Machining', 'Assembly & Testing'],
+      images: [
+        { src: img('frc-robot-1.jpg'), alt: 'FRC robot with orange intake wheels and exposed wiring on the shop floor' },
+        { src: img('frc-robot-2.jpg'), alt: 'FRC Team 1360 robot with sponsor panels and blue LED underglow, viewed from the front' },
+      ],
       links: {},
     },
   ],
