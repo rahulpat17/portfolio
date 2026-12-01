@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { castFromTackleBox, openLake, panel, skip, trackErrors, waitForState } from './helpers';
+import { castFromList, openLake, panel, skip, trackErrors, waitForState } from './helpers';
 
-test('mobile: the lake loads, the tackle box works, and panels are bottom sheets', async ({ page }) => {
+test('mobile: the lake loads, the Fish caught list works, and panels are bottom sheets', async ({ page }) => {
   const errors = trackErrors(page);
   await openLake(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Rahul Patel' })).toBeVisible();
-  await castFromTackleBox(page, /^Projects/);
+  await castFromList(page, /opens Projects/);
   await skip(page);
   await expect(panel(page)).toHaveAttribute('data-section', 'projects');
   await page.waitForTimeout(600); // let the sheet finish sliding up

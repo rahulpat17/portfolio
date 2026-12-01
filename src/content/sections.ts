@@ -9,11 +9,11 @@ export interface SectionMeta {
   species: SectionSpecies;
   speciesName: string;
   title: string;
-  /** Short label used in the tackle box and hover label. */
+  /** Short label used in the Fish caught list and hover label. */
   navLabel: string;
 }
 
-/** The exact fish → section mapping from the brief. Order = tackle box order. */
+/** The exact fish → section mapping from the brief. Order = Fish caught list order. */
 export const SECTIONS: SectionMeta[] = [
   { id: 'experience', species: 'largemouthBass', speciesName: 'Largemouth Bass', title: 'Experience', navLabel: 'Experience' },
   { id: 'projects', species: 'northernPike', speciesName: 'Northern Pike', title: 'Projects', navLabel: 'Projects' },

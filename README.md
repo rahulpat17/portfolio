@@ -110,7 +110,7 @@ src/state/        fishingMachine.ts (pure FSM), sequence.ts (cancellable catch t
 src/scene/        Scene, Water, Sky, Lake, Shoreline, Dock, Vegetation, Ambience, Effects, PostFX, env/ presets
 src/scene/fish/   species.ts (parametric bodies), fishGeometry.ts, fishTexture.ts, steering.ts, FishSchool.tsx
 src/scene/fisherman/  Fisherman (procedural + GLB), poses.ts, ik.ts, RodAndLine.tsx, rope.ts (Verlet line)
-src/ui/           Hud (header, controls, tackle box, catch log, toasts, hints), Panel, QuickView, Loader, sections/
+src/ui/           Hud (header, controls, Fish caught list, toasts, hints), Panel, QuickView, Loader, sections/
 src/audio/        Howler audio (lazy-loaded)
 legacy/           the previous 2D pond site, kept for reference (not built)
 content-source/   the source resume + portfolio PDFs (git-ignored)

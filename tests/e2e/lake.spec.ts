@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
-  castFromTackleBox,
+  castFromList,
+  fishList,
   clickAnyAmbientFish,
   clickFish,
   machineState,
@@ -13,11 +14,11 @@ import {
 } from './helpers';
 
 const LABEL: Record<(typeof SECTIONS)[number], RegExp> = {
-  experience: /^Experience/,
-  projects: /^Projects/,
-  about: /^About Me/,
-  contact: /^Contact/,
-  resume: /^Resume/,
+  experience: /opens Experience/,
+  projects: /opens Projects/,
+  about: /opens About Me/,
+  contact: /opens Contact/,
+  resume: /opens Resume/,
 };
 
 test.describe('the lake', () => {
@@ -37,16 +38,18 @@ test.describe('the lake', () => {
     expect(errors).toEqual([]);
   });
 
-  test('every section opens from the tackle box, and focus returns on close', async ({ page }) => {
+  test('every section opens from the Fish caught list, and focus returns on close', async ({ page }) => {
     const errors = trackErrors(page);
     await openLake(page);
     for (const s of SECTIONS) {
-      await castFromTackleBox(page, LABEL[s]);
+      await expect(fishList(page).getByRole('button', { name: LABEL[s] })).toBeVisible();
+      await castFromList(page, LABEL[s]);
       await skip(page);
       await expect(panel(page)).toHaveAttribute('data-section', s);
       await page.getByRole('button', { name: /^Close/ }).click();
       await waitForState(page, 'idle');
-      await expect(page.getByRole('button', { name: 'Tackle box' })).toBeFocused();
+      await expect(fishList(page).getByRole('button', { name: LABEL[s] })).toBeFocused();
+      await expect(fishList(page).getByRole('button', { name: LABEL[s] })).toHaveAccessibleName(/\(caught\)$/);
     }
     await expect(page.getByRole('status', { name: /5 of 5 species caught/ })).toBeVisible();
     await expect(page.getByText('Daily limit reached. Thanks for exploring!')).toBeVisible();
@@ -88,7 +91,7 @@ test.describe('the lake', () => {
   test('toggling the time of day mid-animation never breaks the sequence', async ({ page }) => {
     const errors = trackErrors(page);
     await openLake(page);
-    await castFromTackleBox(page, LABEL.experience);
+    await castFromList(page, LABEL.experience);
     const radios = page.getByRole('radiogroup', { name: 'Time of day' });
     for (const label of ['Night', 'Day', 'Dusk', 'Night', 'Dusk']) {
       await radios.getByRole('radio', { name: label }).click();
@@ -131,7 +134,7 @@ test.describe('accessibility & fallbacks', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors = trackErrors(page);
     await openLake(page);
-    await castFromTackleBox(page, LABEL.contact);
+    await castFromList(page, LABEL.contact);
     await expect(panel(page)).toHaveAttribute('data-section', 'contact', { timeout: 3_000 });
     await expect(page.getByRole('button', { name: 'Copy email' })).toBeVisible();
     await expect(page.getByRole('link', { name: /@rahulpat17/ })).toHaveAttribute('href', 'https://x.com/rahulpat17');

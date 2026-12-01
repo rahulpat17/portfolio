@@ -99,124 +99,51 @@ export function Controls() {
   );
 }
 
-function TackleIcon() {
-  return (
-    <svg aria-hidden width="26" height="22" viewBox="0 0 26 22" fill="none">
-      <rect x="1.5" y="7" width="23" height="13.5" rx="2.5" fill="#2f5d45" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M1.5 11.5h23" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M9 7V4.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2V7" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="11" y="10" width="4" height="3" rx="0.8" fill="#d8d2c4" />
-    </svg>
-  );
-}
-
-export function TackleBox() {
-  const open = useStore((s) => s.tackleOpen);
-  const setOpen = useStore((s) => s.setTackleOpen);
+/** Always-visible list of the five section fish: picture, species, the section it opens, and caught state. */
+export function FishCaughtList() {
   const caught = useStore((s) => s.caught);
   const busy = useStore((s) => s.machine.state !== 'idle');
-  const btn = useRef<HTMLButtonElement>(null);
-  const first = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    first.current?.focus();
-    const onDown = (e: PointerEvent) => {
-      if (!menu.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener('pointerdown', onDown);
-    return () => window.removeEventListener('pointerdown', onDown);
-  }, [open, setOpen]);
-
-  const onKey = (e: RKeyboardEvent) => {
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      setOpen(false);
-      btn.current?.focus();
-    }
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const items = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
-      const i = items.indexOf(document.activeElement as HTMLButtonElement);
-      const n = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
-      items[n]?.focus();
-    }
-  };
-
   return (
-    <div className="pointer-events-auto relative" onKeyDown={onKey}>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            ref={menu}
-            id="tackle-menu"
-            initial={{ opacity: 0, y: 8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.18 }}
-            className="glass themed absolute bottom-14 left-0 w-[17.5rem] rounded-2xl p-2"
-          >
-            <p className="px-3 pb-1 pt-2 font-display text-sm italic opacity-80">Tackle box · pick a fish</p>
-            <ul>
-              {SECTIONS.map((s, i) => (
-                <li key={s.id}>
-                  <button
-                    ref={i === 0 ? first : undefined}
-                    disabled={busy}
-                    onClick={() => {
-                      setOpen(false);
-                      castFor(s.id, btn.current);
-                    }}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-[var(--glass-ink)]/8 disabled:opacity-50"
-                  >
-                    <FishIllustration species={s.species} detailed={false} className="h-6 w-12 shrink-0" />
-                    <span className="flex-1">
-                      <span className="block text-sm font-semibold">{s.navLabel}</span>
-                      <span className="block text-xs opacity-75">{s.speciesName}</span>
+    <nav aria-labelledby="fish-caught-title" className="glass themed pointer-events-auto w-full max-w-[60rem] rounded-2xl px-2.5 pb-2 pt-1.5 sm:px-3">
+      <div className="flex items-baseline justify-between px-1 pb-1">
+        <h2 id="fish-caught-title" className="font-display text-sm font-semibold">
+          Fish caught
+        </h2>
+        <p role="status" aria-label={`${caught.length} of ${SECTIONS.length} species caught`} className="font-mono text-xs opacity-80">
+          {caught.length} / {SECTIONS.length}
+        </p>
+      </div>
+      <ul className="-mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] sm:grid sm:grid-cols-5 sm:overflow-visible">
+        {SECTIONS.map((s) => {
+          const isCaught = caught.includes(s.id);
+          return (
+            <li key={s.id} className="min-w-[11rem] snap-start sm:min-w-0">
+              <button
+                // aria-disabled (not disabled) keeps the button focusable, so focus can return here after the panel closes
+                aria-disabled={busy}
+                onClick={(e) => castFor(s.id, e.currentTarget)}
+                aria-label={`${s.speciesName}: opens ${s.title}${isCaught ? ' (caught)' : ''}`}
+                title={`Cast for the ${s.speciesName}`}
+                className="group flex w-full items-center gap-2 rounded-xl border border-transparent px-1.5 py-1 text-left transition-colors hover:border-[var(--glass-border)] hover:bg-[var(--glass-ink)]/8 aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:bg-transparent"
+              >
+                <span className="relative shrink-0">
+                  <FishIllustration species={s.species} className={`h-7 w-14 transition-[opacity,filter] duration-500 ${isCaught ? '' : 'opacity-75 saturate-50'}`} />
+                  {isCaught && (
+                    <span aria-hidden className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[0.6rem] font-bold text-accent-ink">
+                      ✓
                     </span>
-                    {caught.includes(s.id) && (
-                      <span aria-label="caught" className="text-xs opacity-75">
-                        ✓
-                      </span>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <button
-        ref={btn}
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        aria-controls="tackle-menu"
-        className="glass themed flex h-12 items-center gap-2 rounded-full pl-3 pr-4 text-sm font-medium"
-      >
-        <TackleIcon />
-        <span className="whitespace-nowrap">Tackle box</span>
-      </button>
-    </div>
-  );
-}
-
-export function CatchLog() {
-  const caught = useStore((s) => s.caught);
-  return (
-    <div className="glass themed pointer-events-auto flex items-center gap-2 rounded-full px-3 py-1.5" aria-label={`Catch log: ${caught.length} of ${SECTIONS.length} species caught`} role="status">
-      <ul className="hidden gap-1 min-[420px]:flex" aria-hidden>
-        {SECTIONS.map((s) => (
-          <li key={s.id} className={`transition-opacity duration-500 ${caught.includes(s.id) ? 'opacity-100' : 'opacity-25 grayscale'}`}>
-            <FishIllustration species={s.species} detailed={false} className="h-4 w-8" />
-          </li>
-        ))}
+                  )}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[0.8rem] font-semibold leading-tight">{s.speciesName}</span>
+                  <span className="block whitespace-nowrap text-[0.72rem] leading-tight opacity-80">→ {s.navLabel}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
-      <span className="whitespace-nowrap font-mono text-xs">
-        <span aria-hidden className="mr-1 min-[420px]:hidden">🐟</span>
-        {caught.length} / {SECTIONS.length} <span className="hidden sm:inline">species caught</span>
-      </span>
-    </div>
+    </nav>
   );
 }
 
@@ -228,7 +155,7 @@ export function Toasts() {
     return () => timers.forEach(clearTimeout);
   }, [toasts, dismiss]);
   return (
-    <div className="pointer-events-none fixed bottom-20 right-3 z-40 flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-2 sm:bottom-6 sm:right-6" aria-live="polite" role="region" aria-label="Notifications">
+    <div className="pointer-events-none fixed bottom-32 right-3 z-40 flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-2 sm:bottom-32 sm:right-6" aria-live="polite" role="region" aria-label="Notifications">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div
@@ -310,7 +237,7 @@ export function SkipHint() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.85 }}
           exit={{ opacity: 0 }}
-          className="pointer-events-none fixed bottom-24 left-1/2 z-30 -translate-x-1/2 rounded-full bg-black/35 px-3 py-1 text-xs text-white sm:bottom-20"
+          className="pointer-events-none fixed bottom-32 left-1/2 z-30 -translate-x-1/2 rounded-full bg-black/35 px-3 py-1 text-xs text-white sm:bottom-32"
         >
           {kind === 'ambient' ? 'Catch & release · click to skip' : 'Click to skip'}
         </motion.p>

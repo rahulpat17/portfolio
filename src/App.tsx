@@ -5,7 +5,7 @@ import { sceneBridge } from './lib/sceneBridge';
 import { clock } from './state/clock';
 import { handleInitialRoute, startRouter } from './state/router';
 import { useStore } from './state/store';
-import { A11yFishLayer, CatchLog, Controls, Header, HoverLabel, Onboarding, SkipHint, TackleBox, Toasts } from './ui/Hud';
+import { A11yFishLayer, Controls, FishCaughtList, Header, HoverLabel, Onboarding, SkipHint, Toasts } from './ui/Hud';
 import { Loader } from './ui/Loader';
 import { Panel } from './ui/Panel';
 
@@ -111,14 +111,8 @@ export default function App() {
           <Header />
           <Controls />
         </div>
-        <div className="flex items-end justify-between gap-3">
-          <TackleBox />
-          <div className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 sm:block sm:bottom-5">
-            <CatchLog />
-          </div>
-          <div className="sm:hidden">
-            <CatchLog />
-          </div>
+        <div className="flex justify-center">
+          <FishCaughtList />
         </div>
       </div>
       <A11yFishLayer />

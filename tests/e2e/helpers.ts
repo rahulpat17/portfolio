@@ -69,9 +69,11 @@ export async function clickAnyAmbientFish(page: Page) {
   throw new Error('Could not click an ambient fish');
 }
 
-export async function castFromTackleBox(page: Page, label: RegExp) {
-  await page.getByRole('button', { name: 'Tackle box' }).click();
-  await page.locator('#tackle-menu').getByRole('button', { name: label }).click();
+/** The always-visible "Fish caught" list at the bottom of the screen. */
+export const fishList = (page: Page) => page.getByRole('navigation', { name: 'Fish caught' });
+
+export async function castFromList(page: Page, label: RegExp) {
+  await fishList(page).getByRole('button', { name: label }).click();
 }
 
 /** Skip the running catch animation by clicking on the scene. */

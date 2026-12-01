@@ -109,8 +109,6 @@ export interface AppState {
   loadProgress: number;
   setLoadProgress: (p: number) => void;
 
-  tackleOpen: boolean;
-  setTackleOpen: (v: boolean) => void;
 
   /** Element to return focus to when the panel closes (set when a catch starts from a DOM control). */
   lastFocus: Element | null;
@@ -193,8 +191,6 @@ export const useStore = create<AppState>((set, get) => ({
   loadProgress: 0,
   setLoadProgress: (p) => set({ loadProgress: Math.max(get().loadProgress, p) }),
 
-  tackleOpen: false,
-  setTackleOpen: (v) => set({ tackleOpen: v }),
 
   lastFocus: null,
   setLastFocus: (el) => set({ lastFocus: el }),
