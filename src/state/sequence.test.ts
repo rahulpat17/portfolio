@@ -32,7 +32,6 @@ beforeEach(() => {
     caught: [],
     caughtThisSession: [],
     toasts: [],
-    limitToastShown: false,
     reducedMotion: false,
     onboarded: false,
   });
@@ -130,15 +129,14 @@ describe('catch sequence', () => {
     expect(['targeting', 'casting']).toContain(state());
   });
 
-  it('shows the one-time "daily limit" toast after all five species', async () => {
+  it('shows no popup after all five species are caught', async () => {
     for (const s of ['experience', 'projects', 'about', 'contact', 'resume'] as const) {
       openDeepLink(s);
       closePanel();
       await advance(RELEASE_TIME.section + 0.1);
     }
-    const toasts = useStore.getState().toasts;
-    expect(toasts.filter((t) => t.title.startsWith('Daily limit')).length).toBe(1);
-    expect(useStore.getState().limitToastShown).toBe(true);
+    expect(useStore.getState().caught).toHaveLength(5);
+    expect(useStore.getState().toasts).toEqual([]);
   });
 });
 

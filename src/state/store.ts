@@ -19,7 +19,6 @@ const LS = {
   tod: 'gf.timeOfDay',
   sound: 'gf.sound',
   caught: 'gf.caught',
-  limit: 'gf.limitToast',
   onboarding: 'gf.onboarded',
 };
 
@@ -83,8 +82,6 @@ export interface AppState {
 
   caught: SectionId[];
   markCaught: (id: SectionId) => void;
-  limitToastShown: boolean;
-  setLimitToastShown: () => void;
   /** Fish ids caught this session (repeat catches are compressed). */
   caughtThisSession: string[];
 
@@ -152,11 +149,6 @@ export const useStore = create<AppState>((set, get) => ({
     const next = [...cur, id];
     write(LS.caught, JSON.stringify(next));
     set({ caught: next });
-  },
-  limitToastShown: read(LS.limit) === '1',
-  setLimitToastShown: () => {
-    write(LS.limit, '1');
-    set({ limitToastShown: true });
   },
   caughtThisSession: [],
 

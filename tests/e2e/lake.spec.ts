@@ -52,7 +52,7 @@ test.describe('the lake', () => {
       await expect(fishList(page).getByRole('button', { name: LABEL[s] })).toHaveAccessibleName(/\(caught\)$/);
     }
     await expect(page.getByRole('status', { name: /5 of 5 species caught/ })).toBeVisible();
-    await expect(page.getByText('Daily limit reached. Thanks for exploring!')).toBeVisible();
+    await expect(page.getByText(/Daily limit/)).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 

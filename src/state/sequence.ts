@@ -2,7 +2,7 @@
  * Orchestrates the catch sequence on top of the pure state machine.
  * Each step awaits a cancellable clock timer; skipping or closing aborts pending steps.
  */
-import { AMBIENT_NAMES, FISH_FACTS, SECTIONS, type AmbientSpecies } from '../content/sections';
+import { AMBIENT_NAMES, FISH_FACTS, type AmbientSpecies } from '../content/sections';
 import type { SectionId } from '../content/portfolio';
 import { AbortError, clock } from './clock';
 import { SKIPPABLE, type CatchTarget } from './fishingMachine';
@@ -44,21 +44,6 @@ function ambientToast(fishId: string) {
   const i = factIndex[species] ?? 0;
   factIndex[species] = (i + 1) % facts.length;
   useStore.getState().pushToast({ title: `${AMBIENT_NAMES[species]} · caught & released`, body: facts[i] });
-}
-
-function maybeLimitToast() {
-  const s = useStore.getState();
-  if (s.limitToastShown || s.caught.length < SECTIONS.length) return;
-  s.setLimitToastShown();
-  s.pushToast({
-    title: 'Daily limit reached. Thanks for exploring!',
-    body: 'You’ve landed every species on the lake.',
-    duration: 0,
-    actions: [
-      { label: 'Download resume', href: `${import.meta.env.BASE_URL}resume.pdf`, download: true },
-      { label: 'Get in touch', section: 'contact' },
-    ],
-  });
 }
 
 /** Start a catch. Returns false if ignored (not idle). */
@@ -131,7 +116,6 @@ function runRelease(duration: number) {
     try {
       await clock.wait(duration, signal);
       useStore.getState().dispatch({ type: 'RELEASED' });
-      maybeLimitToast();
     } catch (e) {
       if (!(e instanceof AbortError)) throw e;
     }
