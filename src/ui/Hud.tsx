@@ -99,13 +99,13 @@ export function Controls() {
   );
 }
 
-/** Always-visible list of the five section fish: picture, species, the section it opens, and caught state. */
+/** Always-visible vertical list (bottom-left) of the five section fish: picture, species, the section it opens, and caught state. */
 export function FishCaughtList() {
   const caught = useStore((s) => s.caught);
   const busy = useStore((s) => s.machine.state !== 'idle');
   return (
-    <nav aria-labelledby="fish-caught-title" className="glass themed pointer-events-auto w-full max-w-[60rem] rounded-2xl px-2.5 pb-2 pt-1.5 sm:px-3">
-      <div className="flex items-baseline justify-between px-1 pb-1">
+    <nav aria-labelledby="fish-caught-title" className="glass themed pointer-events-auto w-[12.5rem] rounded-2xl px-2 pb-1.5 pt-1.5 sm:w-[14.5rem]">
+      <div className="flex items-baseline justify-between px-1.5 pb-1">
         <h2 id="fish-caught-title" className="font-display text-sm font-semibold">
           Fish caught
         </h2>
@@ -113,11 +113,11 @@ export function FishCaughtList() {
           {caught.length} / {SECTIONS.length}
         </p>
       </div>
-      <ul className="-mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] sm:grid sm:grid-cols-5 sm:overflow-visible">
+      <ul className="flex flex-col gap-0.5">
         {SECTIONS.map((s) => {
           const isCaught = caught.includes(s.id);
           return (
-            <li key={s.id} className="min-w-[11rem] snap-start sm:min-w-0">
+            <li key={s.id}>
               <button
                 // aria-disabled (not disabled) keeps the button focusable, so focus can return here after the panel closes
                 aria-disabled={busy}
@@ -127,7 +127,7 @@ export function FishCaughtList() {
                 className="group flex w-full items-center gap-2 rounded-xl border border-transparent px-1.5 py-1 text-left transition-colors hover:border-[var(--glass-border)] hover:bg-[var(--glass-ink)]/8 aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:bg-transparent"
               >
                 <span className="relative shrink-0">
-                  <FishIllustration species={s.species} className={`h-7 w-14 transition-[opacity,filter] duration-500 ${isCaught ? '' : 'opacity-75 saturate-50'}`} />
+                  <FishIllustration species={s.species} className={`h-6 w-12 transition-[opacity,filter] duration-500 sm:h-7 sm:w-14 ${isCaught ? '' : 'opacity-75 saturate-50'}`} />
                   {isCaught && (
                     <span aria-hidden className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[0.6rem] font-bold text-accent-ink">
                       ✓
@@ -155,7 +155,7 @@ export function Toasts() {
     return () => timers.forEach(clearTimeout);
   }, [toasts, dismiss]);
   return (
-    <div className="pointer-events-none fixed bottom-32 right-3 z-40 flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-2 sm:bottom-32 sm:right-6" aria-live="polite" role="region" aria-label="Notifications">
+    <div className="pointer-events-none fixed bottom-3 right-3 z-40 flex w-[min(20rem,calc(100vw-1.5rem))] flex-col gap-2 sm:bottom-6 sm:right-6" aria-live="polite" role="region" aria-label="Notifications">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div
@@ -237,7 +237,7 @@ export function SkipHint() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.85 }}
           exit={{ opacity: 0 }}
-          className="pointer-events-none fixed bottom-32 left-1/2 z-30 -translate-x-1/2 rounded-full bg-black/35 px-3 py-1 text-xs text-white sm:bottom-32"
+          className="pointer-events-none fixed left-1/2 top-32 z-30 -translate-x-1/2 rounded-full bg-black/35 px-3 py-1 text-xs text-white sm:bottom-6 sm:top-auto"
         >
           {kind === 'ambient' ? 'Catch & release · click to skip' : 'Click to skip'}
         </motion.p>

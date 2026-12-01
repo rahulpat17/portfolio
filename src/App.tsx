@@ -111,7 +111,7 @@ export default function App() {
           <Header />
           <Controls />
         </div>
-        <div className="flex justify-center">
+        <div className="flex justify-start">
           <FishCaughtList />
         </div>
       </div>
