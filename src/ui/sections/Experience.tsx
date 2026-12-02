@@ -15,11 +15,7 @@ export default function Experience() {
           <p className="mt-0.5 text-sm text-ink-muted">
             <span className="font-medium text-ink">{x.org}</span> · {x.location}
           </p>
-          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[0.95rem] leading-relaxed text-ink marker:text-ink-muted">
-            {x.bullets.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
+          <p className="mt-2.5 text-[0.95rem] leading-relaxed text-ink">{x.summary}</p>
           <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Tools and skills">
             {x.tags.map((t) => (
               <li key={t} className="chip">

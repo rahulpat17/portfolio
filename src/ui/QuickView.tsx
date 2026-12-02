@@ -102,11 +102,7 @@ export function QuickView({ embedded = false }: { embedded?: boolean }) {
                 <p className="text-sm text-ink-muted">
                   {x.org} · {x.location}
                 </p>
-                <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
-                  {x.bullets.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
+                <p className="mt-2 leading-relaxed">{x.summary}</p>
                 <p className="mt-2 font-mono text-xs text-ink-muted">{x.tags.join(' · ')}</p>
               </li>
             ))}

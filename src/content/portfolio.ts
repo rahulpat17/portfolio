@@ -34,7 +34,8 @@ export interface ExperienceItem {
   start: string;
   end: string;
   location: string;
-  bullets: string[];
+  /** One or two short sentences: the main task first, anything else briefly after. */
+  summary: string;
   tags: string[];
 }
 
@@ -129,11 +130,7 @@ export const portfolio: Portfolio = {
       start: 'Sept. 2026',
       end: 'Present',
       location: 'Garden Grove, CA',
-      bullets: [
-        'Built a detailed thermal model of the Electric Drive Unit in MATLAB, Simulink and Simscape, giving the team fast access to thermal data accurate to within ±5 °C.',
-        'Performed functional safety evaluations of truck cabin systems (movable glass, power mirrors, lighting) through Hazard Analysis and Risk Assessment under ISO 26262.',
-        'Configured a Simulink AI agent with Gemini and the Simulink Agentic Toolkit to speed up workflows and eliminate manual data entry.',
-      ],
+      summary: 'Built a thermal model of the electric drive unit in MATLAB and Simulink. Also performed functional safety evaluations and set up a Simulink AI agent.',
       tags: ['MATLAB', 'Simulink', 'Simscape', 'ISO 26262', 'HARA', 'Gemini'],
     },
     {
@@ -142,11 +139,7 @@ export const portfolio: Portfolio = {
       start: 'Jan. 2026',
       end: 'Apr. 2026',
       location: 'Kingston, ON',
-      bullets: [
-        'Designed hot and chilled water, direct expansion and condenser coils in DraftSight and CCSI coil-selection software to strict industry and customer-specific standards.',
-        'Reviewed, updated and optimized coil designs against customer requirements: dimensions, materials, cooling capacity, distributor selection, and installation and handling.',
-        'Designed a high-performance cooling coil for a hyperscale AI data centre rated at 460 MBH cooling capacity and 34,000 CFM airflow.',
-      ],
+      summary: 'Designed HVAC coils to industry and customer standards. Also optimized existing designs, including a cooling coil for an AI data centre.',
       tags: ['DraftSight', 'CCSI', 'HVAC', 'Heat Transfer', 'Drafting'],
     },
     {
@@ -155,10 +148,7 @@ export const portfolio: Portfolio = {
       start: 'May 2025',
       end: 'Aug. 2025',
       location: 'Oakville, ON',
-      bullets: [
-        'Built an end-to-end workflow automation system with Google AI Studio and Gemini for invoice tracking, payment reconciliation and contractor file management, saving 40+ hours a month of manual work.',
-        'Maintained backend operational processes including CRM and pipeline tools, and generated 300+ leads using Apollo.',
-      ],
+      summary: 'Built an AI workflow automation system for invoicing and contractor files. Also maintained CRM tools and generated sales leads.',
       tags: ['Google AI Studio', 'Gemini', 'Automation', 'CRM', 'Apollo'],
     },
     {
@@ -167,9 +157,7 @@ export const portfolio: Portfolio = {
       start: 'Sept. 2024',
       end: 'Apr. 2025',
       location: 'Waterloo, ON',
-      bullets: [
-        'Inspected a poorly fitting spline on a differential component of the team’s all-electric FSAE race car and developed potential solutions, building hands-on experience in drivetrain performance optimization.',
-      ],
+      summary: 'Inspected a faulty differential spline on the team’s electric race car and proposed solutions.',
       tags: ['FSAE', 'Driveline', 'Differential', 'Root-Cause Analysis'],
     },
   ],
