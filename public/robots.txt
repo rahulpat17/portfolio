@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.rahulpatel.xyz/sitemap.xml
+# TODO: replace with your deployed URL
+Sitemap: /sitemap.xml
