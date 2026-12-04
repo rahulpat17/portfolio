@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   castFromList,
   fishList,
+  otherFishList,
   clickAnyAmbientFish,
   clickFish,
   machineState,
@@ -84,7 +85,8 @@ test.describe('the lake', () => {
     await expect(panel(page)).toHaveAttribute('data-section', 'resume', { timeout: 60_000 });
     await expect(page.getByRole('link', { name: 'View profile ↗' })).toHaveAttribute('href', 'https://github.com/rahulpat17');
     await expect(page.getByRole('link', { name: 'View portfolio ↗' })).toHaveAttribute('href', /portfolio\.pdf$/);
-    await expect(page.getByRole('link', { name: /car_tracking_drone/ })).toHaveAttribute('href', 'https://github.com/rahulpat17/car_tracking_drone');
+    await expect(page.getByRole('link', { name: /backtest-sandbox/ })).toHaveAttribute('href', 'https://github.com/rahulpat17/backtest-sandbox');
+    await expect(page.getByRole('link', { name: /car_tracking_drone/ })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -115,6 +117,23 @@ test.describe('the lake', () => {
     await page.getByRole('button', { name: /^Close/ }).click();
     await page.mouse.click(640, 400); // a click during the release must not break anything
     await waitForState(page, 'idle');
+    expect(errors).toEqual([]);
+  });
+
+  test('every background species is listed and can be caught from the Other fish list', async ({ page }) => {
+    const errors = trackErrors(page);
+    await openLake(page);
+    const list = otherFishList(page);
+    const names = ['Common Carp', 'Smallmouth Bass', 'Longnose Gar', 'Yellow Perch', 'Bluegill', 'Muskie', 'Lake Trout', 'King Salmon'];
+    for (const n of names) await expect(list.getByRole('button', { name: new RegExp(`^${n}: catch and release`) })).toBeVisible();
+    for (const n of ['Muskie', 'King Salmon']) {
+      await list.getByRole('button', { name: new RegExp(`^${n}:`) }).click();
+      await expect(page.getByText(`${n} · caught & released`)).toBeVisible({ timeout: 90_000 });
+      await waitForState(page, 'idle');
+      await expect(list.getByRole('button', { name: new RegExp(`^${n}:`) })).toHaveAccessibleName(/\(caught\)$/);
+    }
+    await expect(page.getByRole('status', { name: /2 of 8 other fish caught/ })).toBeVisible();
+    await expect(panel(page)).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 

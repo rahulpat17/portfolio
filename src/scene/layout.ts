@@ -26,10 +26,19 @@ export const CLICK_ZONE: Box = {
   max: new THREE.Vector3(8.5, -0.5, -4.5),
 };
 
-/** Ambient fish roam a wider volume (still clear of the dock and the lakebed). */
+/**
+ * Most ambient fish crowd the clear, shallow water just off the end of the dock, in front of the fisherman.
+ * The box stays on screen for both camera presets and clear of the fish lists on the left.
+ */
+export const AMBIENT_NEAR_ZONE: Box = {
+  min: new THREE.Vector3(-4.2, -1.9, -7.5),
+  max: new THREE.Vector3(4.5, -0.4, -2.6),
+};
+
+/** The rest roam farther out, but stay shallow, on screen, and close enough to read clearly through the water. */
 export const AMBIENT_ZONE: Box = {
-  min: new THREE.Vector3(-11, -2.6, -26),
-  max: new THREE.Vector3(14, -0.45, 4),
+  min: new THREE.Vector3(-4.5, -2.1, -17),
+  max: new THREE.Vector3(8, -0.45, -6),
 };
 
 /** Lakebed depth (positive metres) at a point. Deterministic, cheap, used by geometry and steering. */

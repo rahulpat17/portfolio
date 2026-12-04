@@ -41,6 +41,7 @@ function ambientToast(fishId: string) {
   const species = fishId.split(':')[1] as AmbientSpecies;
   const facts = FISH_FACTS[species];
   if (!facts) return;
+  useStore.getState().markAmbientCaught(species);
   const i = factIndex[species] ?? 0;
   factIndex[species] = (i + 1) % facts.length;
   useStore.getState().pushToast({ title: `${AMBIENT_NAMES[species]} · caught & released`, body: facts[i] });

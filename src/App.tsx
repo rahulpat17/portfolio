@@ -5,7 +5,7 @@ import { sceneBridge } from './lib/sceneBridge';
 import { clock } from './state/clock';
 import { handleInitialRoute, startRouter } from './state/router';
 import { useStore } from './state/store';
-import { A11yFishLayer, Controls, FishCaughtList, Header, HoverLabel, Onboarding, SkipHint, Toasts } from './ui/Hud';
+import { A11yFishLayer, Controls, FishCaughtList, Header, OtherFishList, HoverLabel, Onboarding, SkipHint, Toasts } from './ui/Hud';
 import { Loader } from './ui/Loader';
 import { Panel } from './ui/Panel';
 
@@ -111,8 +111,9 @@ export default function App() {
           <Header />
           <Controls />
         </div>
-        <div className="flex justify-start">
+        <div className="flex min-h-0 flex-col items-start gap-2 overflow-y-auto">
           <FishCaughtList />
+          <OtherFishList />
         </div>
       </div>
       <A11yFishLayer />

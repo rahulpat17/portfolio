@@ -138,9 +138,6 @@ const MARKINGS: Partial<Record<Species, (ctx: Ctx, c: SpeciesConfig, r: () => nu
     scales(ctx, r, 13, 0.55, '#3d2a10');
     scales(ctx, r, 13, 0.25, '#f1d48a');
   },
-  blackCrappie(ctx, _c, r) {
-    for (let i = 0; i < 70; i++) blob(ctx, 0.12 + r() * 0.72, 0.15 + r() * 0.85, 0.008 + r() * 0.012, 0.02 + r() * 0.04, '#1c221b', 0.75, r() * 3);
-  },
   bluegill(ctx, _c, r) {
     for (let i = 0; i < 7; i++) bar(ctx, 0.27 + i * 0.075, 0.25, 0.95, 0.018, '#1e3328', 0.45);
     // Solid dark ear flap
@@ -153,20 +150,40 @@ const MARKINGS: Partial<Record<Species, (ctx: Ctx, c: SpeciesConfig, r: () => nu
       bar(ctx, u, 0.25, 1.0, 0.02, '#2a2e10', 0.75);
     }
   },
-  pumpkinseed(ctx, _c, r) {
-    // Orange spots and blue-green wavy cheek lines
-    for (let i = 0; i < 60; i++) blob(ctx, 0.22 + r() * 0.58, 0.25 + r() * 0.65, 0.007, 0.018, '#e08a2a', 0.8);
-    ctx.strokeStyle = 'rgba(70,160,200,0.85)';
-    ctx.lineWidth = 2;
-    for (let k = 0; k < 4; k++) {
-      ctx.beginPath();
-      ctx.moveTo(bx(0.03), by(0.45 + k * 0.07));
-      ctx.bezierCurveTo(bx(0.08), by(0.5 + k * 0.07), bx(0.12), by(0.42 + k * 0.07), bx(0.19), by(0.48 + k * 0.07));
-      ctx.stroke();
+  longnoseGar(ctx, _c, r) {
+    // Scattered dark olive spots, denser toward the tail
+    for (let i = 0; i < 90; i++) {
+      const u = 0.3 + Math.sqrt(r()) * 0.55;
+      blob(ctx, u, 0.35 + r() * 0.6, 0.006 + r() * 0.006, 0.02 + r() * 0.02, '#26301a', 0.7);
     }
-    // Ear flap with the red spot
-    blob(ctx, 0.205, 0.6, 0.02, 0.06, '#101410', 0.95);
-    blob(ctx, 0.218, 0.6, 0.008, 0.03, '#d4271c', 1);
+    // Long jaw line down the snout
+    ctx.strokeStyle = 'rgba(30,30,18,0.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx(0), by(0.5));
+    ctx.lineTo(bx(0.19), by(0.5));
+    ctx.stroke();
+  },
+  muskellunge(ctx, _c, r) {
+    // Dark, broken vertical bars and spots on a light body
+    for (let u = 0.18; u < 0.84; u += 0.035 + r() * 0.012) {
+      bar(ctx, u + (r() - 0.5) * 0.01, 0.3, 0.95, 0.008 + r() * 0.006, '#2f2c18', 0.6);
+      if (r() > 0.4) blob(ctx, u + 0.015, 0.3 + r() * 0.5, 0.006, 0.025, '#2f2c18', 0.55);
+    }
+    ctx.strokeStyle = 'rgba(25,30,15,0.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx(0), by(0.47));
+    ctx.lineTo(bx(0.12), by(0.47));
+    ctx.stroke();
+  },
+  lakeTrout(ctx, _c, r) {
+    // Pale cream spots over the whole dark back and sides
+    for (let i = 0; i < 260; i++) blob(ctx, 0.04 + r() * 0.8, 0.3 + r() * 0.7, 0.005 + r() * 0.005, 0.016 + r() * 0.012, '#e9e2c4', 0.75);
+  },
+  kingSalmon(ctx, _c, r) {
+    // Small black spots across the back
+    for (let i = 0; i < 120; i++) blob(ctx, 0.15 + r() * 0.68, 0.62 + r() * 0.38, 0.004 + r() * 0.004, 0.012 + r() * 0.01, '#141a1c', 0.8);
   },
 };
 
@@ -190,9 +207,20 @@ const FIN_EXTRAS: Partial<Record<Species, (ctx: Ctx, c: SpeciesConfig, r: () => 
       ctx.fill();
     }
   },
-  blackCrappie(ctx, _c, r) {
-    for (let i = 0; i < 60; i++) {
-      ctx.fillStyle = 'rgba(15,18,14,0.7)';
+  kingSalmon(ctx, _c, r) {
+    // Black spots on both tail lobes and the dorsal fin
+    ctx.fillStyle = 'rgba(15,18,20,0.75)';
+    for (const reg of [FIN_U.tailUpper, FIN_U.tailLower, FIN_U.dorsal]) {
+      for (let i = 0; i < 22; i++) {
+        ctx.beginPath();
+        ctx.ellipse((reg[0] + r() * (reg[1] - reg[0])) * W, fy(r()), 2.5, 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  },
+  muskellunge(ctx, _c, r) {
+    for (let i = 0; i < 30; i++) {
+      ctx.fillStyle = 'rgba(30,20,10,0.55)';
       ctx.beginPath();
       ctx.ellipse(r() * W, fy(r()), 3, 2, 0, 0, Math.PI * 2);
       ctx.fill();

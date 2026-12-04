@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { SectionId } from '../content/portfolio';
+import type { AmbientSpecies } from '../content/sections';
 import { clock } from './clock';
 import { initialContext, transition, type MachineContext, type MachineEvent } from './fishingMachine';
 
@@ -19,6 +20,7 @@ const LS = {
   tod: 'gf.timeOfDay',
   sound: 'gf.sound',
   caught: 'gf.caught',
+  caughtAmbient: 'gf.caughtAmbient',
   onboarding: 'gf.onboarded',
 };
 
@@ -57,10 +59,10 @@ function initialQuality(): Quality {
   return q === 'low' || q === 'medium' ? q : 'high';
 }
 
-function initialCaught(): SectionId[] {
+function readList<T extends string>(key: string): T[] {
   try {
-    const v = JSON.parse(read(LS.caught) ?? '[]');
-    return Array.isArray(v) ? (v as SectionId[]) : [];
+    const v = JSON.parse(read(key) ?? '[]');
+    return Array.isArray(v) ? (v as T[]) : [];
   } catch {
     return [];
   }
@@ -82,6 +84,9 @@ export interface AppState {
 
   caught: SectionId[];
   markCaught: (id: SectionId) => void;
+  /** Background species caught and released at least once. */
+  caughtAmbient: AmbientSpecies[];
+  markAmbientCaught: (species: AmbientSpecies) => void;
   /** Fish ids caught this session (repeat catches are compressed). */
   caughtThisSession: string[];
 
@@ -142,13 +147,21 @@ export const useStore = create<AppState>((set, get) => ({
     set({ sound: on });
   },
 
-  caught: initialCaught(),
+  caught: readList<SectionId>(LS.caught),
   markCaught: (id) => {
     const cur = get().caught;
     if (cur.includes(id)) return;
     const next = [...cur, id];
     write(LS.caught, JSON.stringify(next));
     set({ caught: next });
+  },
+  caughtAmbient: readList<AmbientSpecies>(LS.caughtAmbient),
+  markAmbientCaught: (species) => {
+    const cur = get().caughtAmbient;
+    if (cur.includes(species)) return;
+    const next = [...cur, species];
+    write(LS.caughtAmbient, JSON.stringify(next));
+    set({ caughtAmbient: next });
   },
   caughtThisSession: [],
 

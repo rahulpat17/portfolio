@@ -71,6 +71,7 @@ export async function clickAnyAmbientFish(page: Page) {
 
 /** The always-visible "Fish caught" list at the bottom of the screen. */
 export const fishList = (page: Page) => page.getByRole('navigation', { name: 'Fish caught' });
+export const otherFishList = (page: Page) => page.getByRole('navigation', { name: 'Other fish to catch' });
 
 export async function castFromList(page: Page, label: RegExp) {
   await fishList(page).getByRole('button', { name: label }).click();

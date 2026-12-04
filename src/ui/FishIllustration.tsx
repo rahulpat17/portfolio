@@ -101,9 +101,6 @@ function markings(c: SpeciesConfig, X: (s: number) => number, Y: (y: number) => 
     case 'commonCarp':
       for (let s = 0.18; s < 0.78; s += 0.04) for (let f = 0.2; f < 0.95; f += 0.16) dot(s + (f * 10 % 2) * 0.02, f, 3.4, 3, 'none', 1);
       break;
-    case 'blackCrappie':
-      for (let i = 0; i < 40; i++) dot(0.12 + r() * 0.68, 0.15 + r() * 0.75, 1.5 + r() * 1.5, 1.5 + r() * 2, '#1c221b', 0.8);
-      break;
     case 'bluegill':
       for (let i = 0; i < 6; i++) bar(0.28 + i * 0.08, 5, '#1e3328', 0.35);
       dot(0.205, 0.62, 4, 6, '#0d1410', 0.95);
@@ -114,10 +111,17 @@ function markings(c: SpeciesConfig, X: (s: number) => number, Y: (y: number) => 
     case 'yellowPerch':
       for (let i = 0; i < 7; i++) bar(0.24 + i * 0.075, 5, '#2a2e10', 0.65);
       break;
-    case 'pumpkinseed':
-      for (let i = 0; i < 30; i++) dot(0.22 + r() * 0.55, 0.25 + r() * 0.6, 1.3, 1.8, '#e08a2a', 0.85);
-      dot(0.205, 0.62, 3.6, 5, '#101410', 0.95);
-      dot(0.215, 0.62, 1.6, 2.6, '#d4271c', 1);
+    case 'longnoseGar':
+      for (let i = 0; i < 30; i++) dot(0.35 + r() * 0.5, 0.35 + r() * 0.55, 1.4, 1.6, '#26301a', 0.75);
+      break;
+    case 'muskellunge':
+      for (let s = 0.2; s < 0.82; s += 0.05) bar(s, 3, '#2f2c18', 0.45);
+      break;
+    case 'lakeTrout':
+      for (let i = 0; i < 50; i++) dot(0.08 + r() * 0.72, 0.35 + r() * 0.6, 1.3, 1.6, '#e9e2c4', 0.85);
+      break;
+    case 'kingSalmon':
+      for (let i = 0; i < 30; i++) dot(0.15 + r() * 0.65, 0.68 + r() * 0.3, 1.1, 1.2, '#141a1c', 0.85);
       break;
   }
   return out;

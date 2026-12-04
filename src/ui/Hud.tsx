@@ -1,8 +1,8 @@
 /** Heads-up UI over the scene. All content is real, semantic HTML. */
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react';
 import { portfolio, type SectionId } from '../content/portfolio';
-import { AMBIENT_NAMES, SECTIONS, sectionFishId, type AmbientSpecies } from '../content/sections';
+import { AMBIENT_NAMES, AMBIENT_SPECIES, SECTIONS, sectionFishId, type AmbientSpecies, type Species } from '../content/sections';
 import { SKIPPABLE } from '../state/fishingMachine';
 import { openDeepLink, skipCatch, startCatch } from '../state/sequence';
 import { useStore, type TimeOfDay } from '../state/store';
@@ -19,6 +19,22 @@ export function castFor(section: SectionId, from?: Element | null) {
   s.setOnboarded();
   if (s.webgl && s.sceneReady) startCatch({ fishId: sectionFishId(section), kind: 'section', section });
   else openDeepLink(section);
+}
+
+/**
+ * Catch one of the background fish of a species from a DOM control: the nearest one on screen,
+ * so the cast is easy to follow. It is caught and released with a fact, and no panel opens.
+ */
+export function castForAmbient(species: AmbientSpecies, from?: Element | null) {
+  const s = useStore.getState();
+  if (s.machine.state !== 'idle') return;
+  const ids = sceneBridge.fishIds().filter((id) => id.startsWith(`ambient:${species}:`));
+  const onScreen = ids.filter((id) => sceneBridge.fishScreen(id)?.visible);
+  const pool = onScreen.length ? onScreen : ids;
+  const fishId = pool.sort((a, b) => sceneBridge.fishDistance(a) - sceneBridge.fishDistance(b))[0] ?? `ambient:${species}:0`;
+  s.setLastFocus(from ?? document.activeElement);
+  s.setOnboarded();
+  startCatch({ fishId, kind: 'ambient' });
 }
 
 export function Header() {
@@ -100,50 +116,129 @@ export function Controls() {
 }
 
 /** Always-visible vertical list (bottom-left) of the five section fish: picture, species, the section it opens, and caught state. */
+interface FishRowProps {
+  species: Species;
+  name: string;
+  detail: string;
+  caught: boolean;
+  busy: boolean;
+  label: string;
+  onCast: (el: HTMLButtonElement) => void;
+}
+
+/** One row of the fish lists: picture, species and what catching it does. */
+function FishRow({ species, name, detail, caught, busy, label, onCast }: FishRowProps) {
+  return (
+    <li>
+      <button
+        // aria-disabled (not disabled) keeps the button focusable, so focus can return here after the panel closes
+        aria-disabled={busy}
+        onClick={(e) => onCast(e.currentTarget)}
+        aria-label={`${label}${caught ? ' (caught)' : ''}`}
+        title={`Cast for the ${name}`}
+        className="group flex w-full items-center gap-2 rounded-xl border border-transparent px-1.5 py-1 text-left transition-colors hover:border-[var(--glass-border)] hover:bg-[var(--glass-ink)]/8 aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:bg-transparent"
+      >
+        <span className="relative shrink-0">
+          <FishIllustration species={species} className={`h-6 w-12 transition-[opacity,filter] duration-500 sm:h-7 sm:w-14 ${caught ? '' : 'opacity-75 saturate-50'}`} />
+          {caught && (
+            <span aria-hidden className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[0.6rem] font-bold text-accent-ink">
+              ✓
+            </span>
+          )}
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[0.8rem] font-semibold leading-tight">{name}</span>
+          <span className="block whitespace-nowrap text-[0.72rem] leading-tight opacity-80">→ {detail}</span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+const narrowScreen = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 639px)').matches;
+
+/** A titled fish list. The title collapses it, so on small screens it can be tucked away. */
+function FishListBox({
+  id,
+  title,
+  count,
+  total,
+  statusLabel,
+  defaultOpen = true,
+  children,
+}: {
+  id: string;
+  title: string;
+  count: number;
+  total: number;
+  statusLabel: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <nav aria-labelledby={id} className="glass themed pointer-events-auto w-[14rem] shrink-0 rounded-2xl px-2 pb-1.5 pt-1.5 sm:w-[14.5rem]">
+      <div className={`flex items-baseline justify-between gap-2 px-1.5 ${open ? 'pb-1' : ''}`}>
+        <h2 id={id} className="font-display text-sm font-semibold">
+          <button type="button" aria-expanded={open} aria-controls={`${id}-list`} onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 whitespace-nowrap text-left">
+            {title}
+            <span aria-hidden className={`text-[0.65rem] opacity-70 transition-transform ${open ? '' : '-rotate-90'}`}>
+              ▾
+            </span>
+          </button>
+        </h2>
+        <p role="status" aria-label={statusLabel} className="shrink-0 font-mono text-xs opacity-80">
+          {count} / {total}
+        </p>
+      </div>
+      <ul id={`${id}-list`} hidden={!open} className="flex flex-col gap-0.5">
+        {children}
+      </ul>
+    </nav>
+  );
+}
+
 export function FishCaughtList() {
   const caught = useStore((s) => s.caught);
   const busy = useStore((s) => s.machine.state !== 'idle');
   return (
-    <nav aria-labelledby="fish-caught-title" className="glass themed pointer-events-auto w-[12.5rem] rounded-2xl px-2 pb-1.5 pt-1.5 sm:w-[14.5rem]">
-      <div className="flex items-baseline justify-between px-1.5 pb-1">
-        <h2 id="fish-caught-title" className="font-display text-sm font-semibold">
-          Fish caught
-        </h2>
-        <p role="status" aria-label={`${caught.length} of ${SECTIONS.length} species caught`} className="font-mono text-xs opacity-80">
-          {caught.length} / {SECTIONS.length}
-        </p>
-      </div>
-      <ul className="flex flex-col gap-0.5">
-        {SECTIONS.map((s) => {
-          const isCaught = caught.includes(s.id);
-          return (
-            <li key={s.id}>
-              <button
-                // aria-disabled (not disabled) keeps the button focusable, so focus can return here after the panel closes
-                aria-disabled={busy}
-                onClick={(e) => castFor(s.id, e.currentTarget)}
-                aria-label={`${s.speciesName}: opens ${s.title}${isCaught ? ' (caught)' : ''}`}
-                title={`Cast for the ${s.speciesName}`}
-                className="group flex w-full items-center gap-2 rounded-xl border border-transparent px-1.5 py-1 text-left transition-colors hover:border-[var(--glass-border)] hover:bg-[var(--glass-ink)]/8 aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:bg-transparent"
-              >
-                <span className="relative shrink-0">
-                  <FishIllustration species={s.species} className={`h-6 w-12 transition-[opacity,filter] duration-500 sm:h-7 sm:w-14 ${isCaught ? '' : 'opacity-75 saturate-50'}`} />
-                  {isCaught && (
-                    <span aria-hidden className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[0.6rem] font-bold text-accent-ink">
-                      ✓
-                    </span>
-                  )}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[0.8rem] font-semibold leading-tight">{s.speciesName}</span>
-                  <span className="block whitespace-nowrap text-[0.72rem] leading-tight opacity-80">→ {s.navLabel}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <FishListBox id="fish-caught-title" title="Fish caught" count={caught.length} total={SECTIONS.length} statusLabel={`${caught.length} of ${SECTIONS.length} species caught`}>
+      {SECTIONS.map((s) => (
+        <FishRow
+          key={s.id}
+          species={s.species}
+          name={s.speciesName}
+          detail={s.navLabel}
+          caught={caught.includes(s.id)}
+          busy={busy}
+          label={`${s.speciesName}: opens ${s.title}`}
+          onCast={(el) => castFor(s.id, el)}
+        />
+      ))}
+    </FishListBox>
+  );
+}
+
+/** Every background fish in the lake: each one can be caught and released for a fact. */
+export function OtherFishList() {
+  const caught = useStore((s) => s.caughtAmbient);
+  const busy = useStore((s) => s.machine.state !== 'idle');
+  const n = caught.filter((c) => AMBIENT_SPECIES.includes(c)).length;
+  return (
+    <FishListBox id="other-fish-title" title="Other fish to catch" defaultOpen={!narrowScreen()} count={n} total={AMBIENT_SPECIES.length} statusLabel={`${n} of ${AMBIENT_SPECIES.length} other fish caught`}>
+      {AMBIENT_SPECIES.map((sp) => (
+        <FishRow
+          key={sp}
+          species={sp}
+          name={AMBIENT_NAMES[sp]}
+          detail="Catch & release"
+          caught={caught.includes(sp)}
+          busy={busy}
+          label={`${AMBIENT_NAMES[sp]}: catch and release`}
+          onCast={(el) => castForAmbient(sp, el)}
+        />
+      ))}
+    </FishListBox>
   );
 }
 

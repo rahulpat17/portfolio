@@ -341,24 +341,8 @@ export const portfolio: Portfolio = {
   },
 
   // Pinned repositories on github.com/rahulpat17 (descriptions from the repo or the matching resume project).
+  // The turret and drone projects still link to their own repos from the Projects panel.
   repos: [
-    {
-      name: 'car_tracking_drone',
-      description: 'Car-following drone: YOLO + DeepSort object tracking running on a Raspberry Pi.',
-      url: 'https://github.com/rahulpat17/car_tracking_drone',
-      language: 'Python',
-    },
-    {
-      name: 'Turret',
-      description: 'Robotic turret: a compact 2-DOF differential design controlled by an STM32 running FreeRTOS.',
-      url: 'https://github.com/rahulpat17/Turret',
-    },
-    {
-      name: 'objectfollowingsim',
-      description: 'Simulation of an object-following robot that uses computer vision.',
-      url: 'https://github.com/rahulpat17/objectfollowingsim',
-      language: 'CMake',
-    },
     {
       name: 'backtest-sandbox',
       description: 'Plain-text trading strategy backtester.',

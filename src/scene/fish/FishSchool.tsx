@@ -13,7 +13,7 @@ import { startCatch } from '../../state/sequence';
 import { phaseProgress, useStore } from '../../state/store';
 import { SU, U } from '../env/environment';
 import { fishPose, makeAnchors, type Anchors, type FishPose } from '../catchChoreo';
-import { AMBIENT_ZONE, CLICK_ZONE, LILY_CLUSTERS, LOGS, OBSTACLES, lakeDepth } from '../layout';
+import { AMBIENT_NEAR_ZONE, AMBIENT_ZONE, CLICK_ZONE, LILY_CLUSTERS, LOGS, OBSTACLES, lakeDepth } from '../layout';
 import { refs, splash } from '../sceneRefs';
 import { makeFishUniforms, patchMaterial, type PatchedUniforms } from '../shaders/patchMaterial';
 import { buildFishGeometry } from './fishGeometry';
@@ -31,24 +31,38 @@ interface Runtime {
   jump: { t: number; from: THREE.Vector3; dir: THREE.Vector3 } | null;
 }
 
-const AMBIENT_MIX: Record<'desktop' | 'mobile', [AmbientSpecies, number][]> = {
+/** Ambient fish per species: [species, near the dock, farther out]. Every one of them can be caught. */
+const AMBIENT_MIX: Record<'desktop' | 'mobile', [AmbientSpecies, number, number][]> = {
   desktop: [
-    ['commonCarp', 2],
-    ['blackCrappie', 3],
-    ['bluegill', 3],
-    ['smallmouthBass', 2],
-    ['yellowPerch', 4],
-    ['pumpkinseed', 2],
+    ['commonCarp', 3, 1],
+    ['smallmouthBass', 3, 1],
+    ['longnoseGar', 2, 1],
+    ['yellowPerch', 5, 1],
+    ['bluegill', 5, 1],
+    ['muskellunge', 1, 1],
+    ['lakeTrout', 1, 2],
+    ['kingSalmon', 1, 2],
   ],
   mobile: [
-    ['commonCarp', 1],
-    ['blackCrappie', 1],
-    ['bluegill', 2],
-    ['smallmouthBass', 1],
-    ['yellowPerch', 2],
-    ['pumpkinseed', 1],
+    ['commonCarp', 2, 0],
+    ['smallmouthBass', 1, 1],
+    ['longnoseGar', 1, 0],
+    ['yellowPerch', 3, 0],
+    ['bluegill', 3, 0],
+    ['muskellunge', 1, 0],
+    ['lakeTrout', 1, 0],
+    ['kingSalmon', 0, 1],
   ],
 };
+
+/**
+ * Hover / click area for ambient fish, in metres: the same height and width for every species,
+ * and never shorter than the floor, so small fish are as easy to catch as big ones.
+ */
+export function ambientHitScale(length: number, coarse: boolean, out: THREE.Vector3) {
+  const k = coarse ? 1.3 : 1;
+  return out.set(Math.max(length * 0.6, 0.62) * k, 0.46 * k, 0.5 * k);
+}
 
 const COVER = [
   ...LOGS.map((l) => new THREE.Vector3(l.x, 0, l.z)),
@@ -164,7 +178,6 @@ function AmbientGroup({ species, runtimes, coarse }: { species: AmbientSpecies; 
     return g;
   }, [cfg, runtimes.length]);
   const mats = useMemo(() => makeMaterials(cfg, false), [cfg]);
-  const hs = coarse ? 1.6 : 1.2;
 
   useEffect(() => () => geo.dispose(), [geo]);
 
@@ -183,12 +196,15 @@ function AmbientGroup({ species, runtimes, coarse }: { species: AmbientSpecies; 
       attr.setXYZW(i, r.phase, r.amp, 0, r.bend);
       euler.set(0, a.yaw, 0);
       quat.setFromEuler(euler);
-      scl.set(Math.max(cfg.length * 0.62, 0.42) * hs, Math.max(cfg.length * 0.3, 0.3) * hs, Math.max(cfg.length * 0.22, 0.3) * hs);
+      ambientHitScale(cfg.length, coarse, scl);
       mtx.compose(a.pos, quat, scl);
       h.setMatrixAt(i, mtx);
     });
     m.instanceMatrix.needsUpdate = true;
     h.instanceMatrix.needsUpdate = true;
+    // three.js caches an instanced mesh's bounding sphere on the first raycast and never refreshes it,
+    // so fish that swam outside it stopped responding to hover and clicks. Recompute it every frame.
+    h.boundingSphere = null;
     attr.needsUpdate = true;
   });
 
@@ -251,22 +267,29 @@ export function FishSchool({ mobile, coarse }: { mobile: boolean; coarse: boolea
 
   const ambient = useMemo(() => {
     const groups: { species: AmbientSpecies; runtimes: Runtime[] }[] = [];
+    const mix = AMBIENT_MIX[mobile ? 'mobile' : 'desktop'];
+    const nNear = mix.reduce((t, m) => t + m[1], 0);
+    const nFar = mix.reduce((t, m) => t + m[2], 0);
     let k = 0;
-    for (const [species, n] of AMBIENT_MIX[mobile ? 'mobile' : 'desktop']) {
+    let iNear = 0;
+    let iFar = 0;
+    for (const [species, near, far] of mix) {
       const cfg = SPECIES[species];
       const runtimes: Runtime[] = [];
-      for (let j = 0; j < n; j++) {
+      for (let j = 0; j < near + far; j++) {
         const seed = 0.37 + k++ * 0.6180339;
+        const isNear = j < near;
+        const zone = isNear ? AMBIENT_NEAR_ZONE : AMBIENT_ZONE;
         const agent = createAgent({
           id: `ambient:${species}:${j}`,
           species,
           behaviour: cfg.behaviour === 'ambientBottom' ? 'ambient' : cfg.behaviour,
           radius: cfg.length * 0.3,
           cruise: cfg.speed,
-          zone: AMBIENT_ZONE,
+          zone,
           depthPref: cfg.depthPref,
           seed: seed % 1,
-          pos: initialPos(AMBIENT_ZONE, k, 20, seed),
+          pos: isNear ? initialPos(zone, iNear++, nNear, seed) : initialPos(zone, iFar++, nFar, seed),
         });
         runtimes.push({ agent, cfg, phase: seed * 7, amp: cfg.swimAmp, bend: 0, hover: 0, jump: null });
       }
